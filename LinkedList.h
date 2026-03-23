@@ -7,82 +7,86 @@
 
 #include "Media.h"
 #include <iostream>
-
+template <typename T>
 struct Node {
     // Data is now hard-coded to the BASE CLASS pointer: Media*
-    Media* data;
-    Node* next;
+    T data;
+    Node<T>* next;
 
     // Constructor initializes data and pointer
-    Node(Media* media) : data(media), next(nullptr) {}
+    Node(T data) : data(data), next(nullptr) {}
 };
 
 // === 5. Hard-coded LinkedList Class (Singly, Non-Circular) ===
 // This list is only capable of managing Media* objects (Song*, Podcast*, etc.) and is forward-only.
+template <typename T>
 class LinkedList {
 private:
-    Node* head;
+    Node<T>* head;
+    Node<T>* tail;
+    Node<T>* current;
 
 public:
     // Constructor: Initializes an empty list
-    LinkedList() : head(nullptr) {}
+    LinkedList() : head(nullptr), tail(nullptr), current(nullptr){}
 
     // Destructor: Cleans up all nodes and the Media objects they point to.
     ~LinkedList() {
-        Node* current = head;
-        Node* next_node = nullptr;
+        Node<T>* current = head;
+        Node<T>* next_node = nullptr;
 
-        // Traverse the list until the end (nullptr) is reached
-        while (current != nullptr) {
-            next_node = current->next;
-
-            // Delete the Media object stored in the node's data pointer (polymorphic deletion)
-            delete current->data;
-
-            // Delete the node itself
-            delete current;
-
-            current = next_node;
+        if(head==nullptr){
+            return;
         }
+        else{
+            do{
+                next_node=current->next;
+                delete current->data;
+                delete current;
+                current=next_node;
+                
+
+            }while(current!=head);
+        }
+        // Traverse the list until the end (nullptr) is reached
         head = nullptr; // Ensure head is reset
         std::cout << "\n[Playlist cleanup complete. All memory deallocated.]" << std::endl;
     }
 
     // Insertion: Adds a new Media pointer to the end of the list.
-    void insert(Media* newMedia) {
-        Node* newNode = new Node(newMedia);
+    void insert(T newdata) {
+        Node<T>* newNode = new Node<T>(newdata);
+        if(head==nullptr){
+            head=newNode;
+            tail=newNode;
+            newNode->next=head;
 
-        if (head == nullptr) {
-            // Case 1: List is empty. New node becomes the head.
-            head = newNode;
-        } else {
-            // Case 2: Traverse to the end and link the new node.
-            Node* current = head;
-            while (current->next != nullptr) {
-                current = current->next;
-            }
-            current->next = newNode;
+
+        }else{
+        
+            tail->next=newNode;
+            tail=newNode;
+            tail->next=head;
         }
     }
 
     // Traversal: Displays all media items in the list.
     void displayList() const {
-        if (head == nullptr) {
+        if (head ==nullptr ) {
             std::cout << "\n[Playlist is empty.]" << std::endl;
             return;
-        }
+        }else{
 
         std::cout << "\n--- Current Playlist ---" << std::endl;
-        Node* current = head;
+        Node<T>* current = head;
         int index = 1;
-        while (current != nullptr) {
-            // Polymorphism in action: calls the specific toString() method for Song or Podcast
+        do{
             std::cout << index++ << ". " << current->data->toString() << std::endl;
             current = current->next;
-        }
+        }while (current != head);
         std::cout << "------------------------" << std::endl;
     }
-
+    }
     // Simple play method for demonstration (students will expand this later)
     void playCurrent() const {
         if (head != nullptr) {
@@ -90,7 +94,17 @@ public:
         } else {
             std::cout << "[Playlist is empty. Nothing to play.]" << std::endl;
         }
+    
     }
+    void playNext(){
+    if(current==nullptr){
+        current=head;
+    }
+            current->data->play();
+            current=current->next;
+
+    
+}
 };
 
 #endif //CIRCULARTEMPLATEDLIST_LINKEDLIST_H
